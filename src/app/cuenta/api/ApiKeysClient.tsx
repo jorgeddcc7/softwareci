@@ -317,6 +317,67 @@ export function ApiKeysClient({
         )}
       </section>
 
+      <section className="overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 p-5 text-slate-100 shadow-sm">
+        <div className="mb-4">
+          <h2 className="text-lg font-semibold">Inicio rápido</h2>
+          <p className="mt-1 text-sm leading-6 text-slate-400">
+            Envía tus documentos al endpoint de análisis aduanero.
+          </p>
+        </div>
+
+        <div className="mb-4 rounded-lg border border-slate-700 bg-black/30 p-3">
+          <p className="mb-1 text-xs font-medium uppercase tracking-wide text-slate-500">
+            Endpoint
+          </p>
+          <code className="break-all text-sm text-emerald-300">
+            POST https://www.controladordocumentos.com/api/v1/analyze
+          </code>
+        </div>
+
+        <p className="mb-2 text-sm text-slate-400">
+          JavaScript · fetch + FormData
+        </p>
+
+        <pre className="overflow-x-auto rounded-lg border border-slate-700 bg-black/30 p-4 text-xs leading-6 text-slate-200 sm:text-sm">
+          <code>{`const formData = new FormData();
+
+formData.append("factura", facturaFile);
+formData.append("packing", packingFile);
+
+// Opcional:
+if (transporteFile) {
+  formData.append("transporte", transporteFile);
+}
+
+const response = await fetch(
+  "https://www.controladordocumentos.com/api/v1/analyze",
+  {
+    method: "POST",
+    headers: {
+      Authorization: \`Bearer \${API_KEY}\`,
+    },
+    body: formData,
+  }
+);
+
+const resultado = await response.json();
+
+if (!response.ok) {
+  throw new Error(
+    resultado.error ?? "Error en el análisis"
+  );
+}
+
+console.log(resultado);`}</code>
+        </pre>
+
+        <p className="mt-3 text-xs leading-5 text-slate-400">
+          No establezcas manualmente el Content-Type: el navegador genera el boundary
+          de multipart/form-data. Mantén la API Key en el servidor o en un entorno
+          seguro, nunca en código frontend público.
+        </p>
+      </section>
+
       <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="flex flex-col justify-between gap-3 border-b border-slate-200 p-6 sm:flex-row sm:items-center">
           <div>
@@ -363,7 +424,7 @@ export function ApiKeysClient({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-left text-sm">
+            <table className="w-full min-w-[900px] text-left text-sm">
               <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                 <tr>
                   <th className="px-6 py-3 font-medium">
@@ -377,6 +438,9 @@ export function ApiKeysClient({
                   </th>
                   <th className="px-6 py-3 font-medium">
                     Último uso
+                  </th>
+                  <th className="px-6 py-3 font-medium">
+                    Consumo (mes)
                   </th>
                   <th className="px-6 py-3 font-medium">
                     Estado
@@ -406,6 +470,22 @@ export function ApiKeysClient({
 
                     <td className="px-6 py-4 text-slate-600">
                       {formatearFecha(key.last_used_at)}
+                    </td>
+                    <td className="px-6 py-4">
+                      <span
+                        className={
+                          (key.requests_this_month ?? 0) >= 100
+                            ? "font-mono font-semibold text-red-600"
+                            : (key.requests_this_month ?? 0) >= 80
+                              ? "font-mono font-semibold text-amber-600"
+                              : "font-mono font-semibold text-slate-700"
+                        }
+                      >
+                        {key.requests_this_month ?? 0} / 100
+                      </span>
+                      <p className="mt-1 text-xs text-slate-400">
+                        Última petición: {formatearFecha(key.last_request_at)}
+                      </p>
                     </td>
 
                     <td className="px-6 py-4">

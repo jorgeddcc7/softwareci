@@ -75,7 +75,9 @@ export async function GET() {
 
   const { data, error } = await supabase
     .from("api_keys")
-    .select("id, name, key_prefix, created_at, last_used_at, is_active")
+    .select(
+      "id, name, key_prefix, created_at, last_used_at, is_active, requests_this_month, last_request_at"
+    )
     .eq("user_id", auth.user.id)
     .order("created_at", { ascending: false });
 
@@ -133,7 +135,8 @@ export async function POST(request: Request) {
 
     const admin = createAdminClient();
 
-    // 2. Guardar en Supabase usando el hash y el prefijo
+    // 2. Guardar en Supabase usando el hash y el prefijo.
+    // Los contadores se inicializan mediante DEFAULT en la tabla.
     const { data, error } = await admin
       .from("api_keys")
       .insert({
@@ -143,7 +146,9 @@ export async function POST(request: Request) {
         key_prefix: apiKeyGenerada.keyPrefix,
         is_active: true,
       })
-      .select("id, name, key_prefix, created_at, last_used_at, is_active")
+      .select(
+        "id, name, key_prefix, created_at, last_used_at, is_active, requests_this_month, last_request_at"
+      )
       .single();
 
     if (error) {
@@ -151,11 +156,11 @@ export async function POST(request: Request) {
       return respuestaError("No se ha podido generar la API Key.", 500);
     }
 
-    // 3. Devolver la clave en claro al usuario por única vez
+    // 3. Devolver la clave en claro al usuario por única vez.
     return NextResponse.json(
       {
         success: true,
-        key: apiKeyGenerada.key, // <-- Aquí devolvemos el string en claro
+        key: apiKeyGenerada.key,
         apiKeyRecord: data,
         warning: "Guarda esta clave ahora. No volverá a mostrarse.",
       },

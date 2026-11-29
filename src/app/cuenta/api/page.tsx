@@ -32,33 +32,51 @@ export default async function ApiKeysPage() {
     profile?.subscription_status === "active" &&
     profile?.subscription_tier === "pro";
 
-  // --- NUEVO: PAYWALL PARA PLANES INFERIORES ---
+  // Paywall para planes inferiores.
   if (!esPro) {
     return (
       <main className="mx-auto max-w-3xl px-6 py-24 text-center">
-        <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-slate-100 mb-8 border border-slate-200">
-          <svg className="w-10 h-10 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        <div className="mb-8 inline-flex h-20 w-20 items-center justify-center rounded-full border border-slate-200 bg-slate-100">
+          <svg
+            className="h-10 w-10 text-slate-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={1.5}
+              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+            />
           </svg>
         </div>
-        <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
+
+        <h1 className="mb-4 text-3xl font-bold text-foreground md:text-4xl">
           Función exclusiva de Despacho Pro
         </h1>
-        <p className="text-lg text-muted max-w-xl mx-auto mb-10 leading-relaxed">
-          La API Pública te permite conectar tu ERP o TMS directamente con nuestra IA para automatizar el análisis de documentos sin salir de tu sistema. 
-          <br/><br/>
-          Esta función está reservada para los usuarios del plan <strong>Despacho Pro</strong>.
+
+        <p className="mx-auto mb-10 max-w-xl text-lg leading-relaxed text-muted">
+          La API Pública te permite conectar tu ERP o TMS directamente con nuestra IA
+          para automatizar el análisis de documentos sin salir de tu sistema.
+          <br />
+          <br />
+          Esta función está reservada para los usuarios del plan{" "}
+          <strong>Despacho Pro</strong>.
         </p>
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+
+        <div className="flex flex-col justify-center gap-4 sm:flex-row">
           <Link
             href="/precios"
-            className="inline-flex items-center justify-center px-8 py-3.5 bg-primary text-white font-semibold rounded-xl hover:bg-primary-hover transition-all shadow-md text-base"
+            className="inline-flex items-center justify-center rounded-xl bg-primary px-8 py-3.5 text-base font-semibold text-white shadow-md transition-all hover:bg-primary-hover"
           >
             Mejorar al plan Pro →
           </Link>
+
           <Link
             href="/cuenta"
-            className="inline-flex items-center justify-center px-8 py-3.5 bg-white border border-border text-foreground font-medium rounded-xl hover:bg-slate-50 transition-all text-base"
+            className="inline-flex items-center justify-center rounded-xl border border-border bg-white px-8 py-3.5 text-base font-medium text-foreground transition-all hover:bg-slate-50"
           >
             Volver a mi cuenta
           </Link>
@@ -67,10 +85,12 @@ export default async function ApiKeysPage() {
     );
   }
 
-  // --- SI ES PRO, MOSTRAMOS EL PANEL ---
+  // Si es Pro, mostramos el panel.
   const { data: keys, error: keysError } = await supabase
     .from("api_keys")
-    .select("id, name, key_prefix, created_at, last_used_at, is_active")
+    .select(
+      "id, name, key_prefix, created_at, last_used_at, is_active, requests_this_month, last_request_at"
+    )
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });
 
@@ -89,7 +109,8 @@ export default async function ApiKeysPage() {
           API Pública
         </h1>
         <p className="mt-3 max-w-2xl text-slate-600">
-          Conecta tu ERP o TMS con el Controlador de Documentos y automatiza el análisis de documentación de comercio internacional.
+          Conecta tu ERP o TMS con el Controlador de Documentos y automatiza el
+          análisis de documentación de comercio internacional.
         </p>
       </div>
 

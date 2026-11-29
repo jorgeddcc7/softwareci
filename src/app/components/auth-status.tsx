@@ -98,6 +98,12 @@ export function AuthStatus() {
         API Keys
       </Link>
       <Link
+        href="/docs"
+        className="text-sm text-muted hover:text-foreground transition-colors"
+      >
+        Docs
+      </Link>
+      <Link
         href="/cuenta"
         className="nav-link text-sm text-muted hover:text-foreground transition-colors"
       >
