@@ -1,5 +1,6 @@
 import fs from "fs/promises";
 import path from "path";
+import type { Lang } from "@/lib/language";
 
 import {
   promptPresupuestoLogistico,
@@ -52,7 +53,8 @@ export const analizarPDF: AnalizarPDFGemini = async (
 export async function extraerDocumentoLogistico(
   rutaPDF: string,
   tipo: TipoDocumentoLogistico,
-  analizarPDFFunction: AnalizarPDFGemini
+  analizarPDFFunction: AnalizarPDFGemini,
+  lang: Lang = "es"
 ): Promise<DocumentoCostesLogisticos> {
   if (!rutaPDF) {
     throw new Error("No se ha proporcionado la ruta del PDF.");
@@ -61,16 +63,14 @@ export async function extraerDocumentoLogistico(
   const prompt = tipo === "presupuesto" ? promptPresupuestoLogistico() : promptFacturaLogistica();
   
   // LÓGICA DE CACHÉ PARA AHORRAR CRÉDITOS EN DESARROLLO
-  const cachePath = path.join(process.cwd(), `cache-debug-${tipo}.json`);
+  const cachePath = path.join(process.cwd(), `cache-debug-${tipo}-${lang}.json`);
   let respuesta: string;
 
   try {
-    // Intenta leer de la caché
     respuesta = await fs.readFile(cachePath, "utf-8");
-    console.log(`[Caché] Usando respuesta guardada para ${tipo}. No se ha llamado a Gemini.`);
+    console.log(`[Caché] Usando respuesta guardada para ${tipo} (${lang}). No se ha llamado a Gemini.`);
   } catch {
-    // Si no existe, llama a Gemini y guarda el resultado
-    console.log(`[API] Llamando a Gemini para ${tipo}...`);
+    console.log(`[API] Llamando a Gemini para ${tipo} (${lang})...`);
     respuesta = await analizarPDFFunction(rutaPDF, prompt);
     await fs.writeFile(cachePath, respuesta, "utf-8");
     console.log(`[Caché] Respuesta guardada en ${cachePath}`);

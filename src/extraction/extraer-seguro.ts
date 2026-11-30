@@ -1,7 +1,7 @@
 
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-
+import type { Lang } from "@/lib/language";
 import type { DocumentoSeguroTransporte } from "@/types/seguro-transporte";
 
 import { promptCertificadoSeguroTransporte } from "@/extraction/prompt-seguro";
@@ -51,30 +51,26 @@ async function obtenerHashPDF(rutaPDF: string): Promise<string> {
 export async function extraerDocumentoSeguro(
   rutaPDF: string,
   analizarPDF: AnalizarPDFGemini,
+  lang: Lang = "es",
   opciones: OpcionesExtraccionSeguro = {}
 ): Promise<DocumentoSeguroTransporte> {
   const usarCache = opciones.usarCache !== false;
 
   const hashPDF = await obtenerHashPDF(rutaPDF);
 
+  const cacheKey = `${hashPDF}-${lang}`;
   let textoGemini: string | undefined;
 
   if (usarCache) {
-    textoGemini = cacheRespuestas.get(hashPDF);
+    textoGemini = cacheRespuestas.get(cacheKey);
   }
 
-  // Solo llamamos a Gemini si no existe una respuesta almacenada
-  // para exactamente el mismo PDF.
   if (textoGemini === undefined) {
-    const prompt = promptCertificadoSeguroTransporte();
-
+    const prompt = promptCertificadoSeguroTransporte(lang);
     textoGemini = await analizarPDF(rutaPDF, prompt);
 
     if (usarCache) {
-      // Guardamos la respuesta cruda antes de validarla.
-      // Si falla el validador, una nueva prueba no consume
-      // otra llamada a Gemini para el mismo archivo.
-      cacheRespuestas.set(hashPDF, textoGemini);
+      cacheRespuestas.set(cacheKey, textoGemini);
     }
   }
 

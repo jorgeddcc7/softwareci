@@ -22,6 +22,7 @@ import {
   generarValidacionesINV_021,
   ACCIONES_SUGERIDAS,
 } from "@/rules/motor";
+import { obtenerIdioma } from "@/lib/language";
 import { createClient } from "@/utils/supabase/server";
 import { createAdminClient } from "@/utils/supabase/admin";
 
@@ -149,6 +150,7 @@ export async function POST(request: NextRequest) {
     }
 
     const formData = await request.formData();
+    const lang = obtenerIdioma(formData, request.headers.get("accept-language"));
     const facturaFile = formData.get("factura") as File | null;
     const packingFile = formData.get("packing") as File | null;
     const transporteFile = formData.get("transporte") as File | null;
@@ -189,13 +191,13 @@ export async function POST(request: NextRequest) {
 
     const extraerFacturaPromise = (async () => {
       const uri = await subirPdf(rutaFactura, registrarArchivoRemoto);
-      const resp = await analizarPdf(uri, promptFactura(), rutaFactura);
+      const resp = await analizarPdf(uri, promptFactura(lang), rutaFactura);
       return JSON.parse(limpiarJson(resp)) as FacturaComercial;
     })();
 
     const extraerPackingPromise = (async () => {
       const uri = await subirPdf(rutaPacking, registrarArchivoRemoto);
-      const resp = await analizarPdf(uri, promptPackingList(), rutaPacking);
+      const resp = await analizarPdf(uri, promptPackingList(lang), rutaPacking);
       return JSON.parse(limpiarJson(resp)) as PackingList;
     })();
 

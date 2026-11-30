@@ -46,6 +46,7 @@ export function AuditorForm() {
     const formData = new FormData();
     formData.append("presupuesto", presupuesto);
     formData.append("factura", factura);
+    formData.append("lang", "es");
 
     try {
       const res = await fetch("/api/auditor-logistico", { method: "POST", body: formData });

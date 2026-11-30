@@ -7,7 +7,7 @@ import {
   writeFile,
   rm,
 } from "node:fs/promises";
-
+import { obtenerIdioma } from "@/lib/language";
 import { validarAPIKey } from "@/lib/api-keys";
 import { createAdminClient } from "@/utils/supabase/admin";
 
@@ -257,7 +257,8 @@ export async function POST(request: Request) {
       "INVALID_FORM_DATA"
     );
   }
-
+  
+  const lang = obtenerIdioma(formData, request.headers.get("accept-language"));
   let presupuestoValidado: ArchivoValidado | null;
   let facturaValidada: ArchivoValidado | null;
 
@@ -424,13 +425,15 @@ export async function POST(request: Request) {
       extraerDocumentoLogistico(
         rutaPresupuesto,
         "presupuesto",
-        analizarPDF
+        analizarPDF,
+        lang
       ),
 
       extraerDocumentoLogistico(
         rutaFactura,
         "factura_logistica",
-        analizarPDF
+        analizarPDF,
+        lang
       ),
     ]);
 

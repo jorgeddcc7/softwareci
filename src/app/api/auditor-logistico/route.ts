@@ -5,6 +5,7 @@ import path from "path";
 import crypto from "crypto";
 import { createClient } from "@/utils/supabase/server";
 import { compararDocumentosLogisticos } from "@/rules/comparador-logistico";
+import { obtenerIdioma } from "@/lib/language";
 
 import {
   extraerDocumentoLogistico,
@@ -97,6 +98,7 @@ export async function POST(request: NextRequest) {
     }
 
     const formData = await request.formData();
+    const lang = obtenerIdioma(formData, request.headers.get("accept-language"));
     const archivoPresupuesto = formData.get(CAMPOS_DOCUMENTOS.presupuesto);
     const archivoFactura = formData.get(CAMPOS_DOCUMENTOS.factura);
 
@@ -120,11 +122,11 @@ export async function POST(request: NextRequest) {
     ]);
 
     const resultados = await Promise.all([
-      extraerDocumentoLogistico(rutaPresupuesto, "presupuesto", analizarPDF).then(
+      extraerDocumentoLogistico(rutaPresupuesto, "presupuesto", analizarPDF, lang).then(
         (documento) => ({ ok: true as const, documento }),
         (error: unknown) => ({ ok: false as const, error })
       ),
-      extraerDocumentoLogistico(rutaFactura, "factura_logistica", analizarPDF).then(
+      extraerDocumentoLogistico(rutaFactura, "factura_logistica", analizarPDF, lang).then(
         (documento) => ({ ok: true as const, documento }),
         (error: unknown) => ({ ok: false as const, error })
       ),

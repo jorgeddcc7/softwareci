@@ -12,6 +12,7 @@ import {
   generarValidacionesINV_021,
   ACCIONES_SUGERIDAS,
 } from "@/rules/motor";
+import type { Lang } from "@/lib/language";
 
 export type ResultadoAnalisisAduanero = {
   factura: FacturaComercial;
@@ -30,11 +31,13 @@ function limpiarJson(texto: string): string {
   return limpio;
 }
 
-export async function analizarDocumentosAduaneros(rutas: {
-  factura: string;
-  packing: string;
-  transporte?: string;
-}): Promise<ResultadoAnalisisAduanero> {
+export async function analizarDocumentosAduaneros(
+  rutas: {
+    factura: string;
+    packing: string;
+    transporte?: string;
+  },
+  lang: Lang = "es"): Promise<ResultadoAnalisisAduanero> {
   // Adaptador de Gemini con limpieza remota
   const analizarPDFAdapter = async (rutaPDF: string, prompt: string) => {
     let nombreArchivoRemoto: string | null = null;
@@ -56,20 +59,21 @@ export async function analizarDocumentosAduaneros(rutas: {
 
   // 1. Extraer documentos en paralelo
   const extraerFacturaPromise = (async () => {
-    const resp = await analizarPDFAdapter(rutas.factura, promptFactura());
+    const resp = await analizarPDFAdapter(rutas.factura, promptFactura(lang));
     return JSON.parse(limpiarJson(resp)) as FacturaComercial;
   })();
 
   const extraerPackingPromise = (async () => {
-    const resp = await analizarPDFAdapter(rutas.packing, promptPackingList());
+    const resp = await analizarPDFAdapter(rutas.packing, promptPackingList(lang));
     return JSON.parse(limpiarJson(resp)) as PackingList;
   })();
 
   const extraerTransportePromise = rutas.transporte
     ? (async () => {
+        // ASUMO QUE promptTransporte AHORA TAMBIÉN RECIBE LANG
         const resp = await analizarPDFAdapter(
           rutas.transporte!,
-          promptTransporte("auto")
+          promptTransporte("auto", lang) 
         );
         return JSON.parse(limpiarJson(resp)) as DocumentoTransporte;
       })()

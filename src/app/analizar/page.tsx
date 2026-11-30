@@ -132,6 +132,7 @@ export default function AnalizarPage() {
       const formData = new FormData();
       formData.append("factura", factura);
       formData.append("packing", packing);
+      formData.append("lang", "es");
       if (transporte) {
         formData.append("transporte", transporte);
         formData.append("tipo_transporte", tipoTransporte);

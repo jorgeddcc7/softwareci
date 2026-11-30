@@ -1,10 +1,5 @@
-// ============================================================
-// Prompts para extracción de documentos con IA (v1.7 - Producción)
-// ============================================================
-//
-// Este archivo contiene el texto exacto que se le envía al modelo
-// de IA junto con el PDF del documento.
-// ============================================================
+import type { Lang } from "@/lib/language";
+import { instruccionIdiomaPrompt } from "@/extraction/idioma-prompt";
 
 /**
  * Reglas comunes a factura y packing list (Las 16 reglas blindadas).
@@ -45,11 +40,8 @@ const REGLAS_COMUNES = `
 </strict_rules>
 `;
 
-/**
- * Prompt para extraer los campos de una FACTURA COMERCIAL.
- */
-export function promptFactura(): string {
-  return `Eres un asistente experto en comercio internacional y documentación aduanera.
+export function promptFactura(lang: Lang = "es"): string {
+  const prompt = `Eres un asistente experto en comercio internacional y documentación aduanera.
 
 Vas a recibir un PDF que es una FACTURA COMERCIAL de una operación de importación.
 
@@ -210,13 +202,12 @@ Si un campo no aparece en el documento, devuélvelo con valor = null, estado = "
 Presta especial atención a "pais_origen": muchas facturas lo indican al lado de la descripción o en una columna específica. Búscalo activamente antes de marcarlo como no_localizado.
 
 Devuelve SOLO el JSON. Nada más.`;
+
+  return `${instruccionIdiomaPrompt(lang)}\n\n${prompt}\n\nREMINDER: ${instruccionIdiomaPrompt(lang)}`;
 }
 
-/**
- * Prompt para extraer los campos de un PACKING LIST.
- */
-export function promptPackingList(): string {
-  return `Eres un asistente experto en comercio internacional y documentación aduanera.
+export function promptPackingList(lang: Lang = "es"): string {
+  const prompt = `Eres un asistente experto en comercio internacional y documentación aduanera.
 
 Vas a recibir un PDF que es un PACKING LIST de una operación de importación.
 
@@ -313,4 +304,6 @@ FORMAS DE CADA TIPO DE CAMPO:
 }
 
 Devuelve SOLO el JSON. Nada más.`;
+
+  return `${instruccionIdiomaPrompt(lang)}\n\n${prompt}\n\nREMINDER: ${instruccionIdiomaPrompt(lang)}`;
 }

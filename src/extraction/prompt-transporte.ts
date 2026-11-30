@@ -1,13 +1,8 @@
+import type { Lang } from "@/lib/language";
+import { instruccionIdiomaPrompt } from "@/extraction/idioma-prompt";
+
 // ============================================================
 // Prompt para extracción de documentos de transporte
-// ============================================================
-//
-// Soporta:
-// - B/L marítimo (bill_of_lading).
-// - AWB aéreo (air_waybill).
-//
-// El usuario puede especificar el tipo esperado o dejar que el
-// modelo lo detecte automáticamente.
 // ============================================================
 
 const REGLAS_COMUNES_TRANSPORTE = `
@@ -125,13 +120,9 @@ FORMAS DE CADA TIPO DE CAMPO:
 }
 `;
 
-/**
- * Prompt para extraer los campos de un documento de transporte.
- *
- * @param tipoEsperado - Si es "auto", el modelo decide el tipo. Si es un tipo concreto, lo usa.
- */
 export function promptTransporte(
-  tipoEsperado: "auto" | "bill_of_lading" | "air_waybill" | "cmr" = "auto"
+  tipoEsperado: "auto" | "bill_of_lading" | "air_waybill" | "cmr" = "auto",
+  lang: Lang = "es" // <-- AÑADIDO AQUÍ
 ): string {
   let instruccionTipo = "";
 
@@ -163,7 +154,7 @@ En un CMR:
 Los campos que no apliquen al tipo detectado se marcan como "no_aplicable".`;
   }
 
-  return `Eres un asistente experto en comercio internacional y documentación de transporte.
+  const prompt = `Eres un asistente experto en comercio internacional y documentación de transporte.
 
 ${instruccionTipo}
 
@@ -191,4 +182,6 @@ INSTRUCCIONES ESPECÍFICAS:
 ${ESTRUCTURA_JSON}
 
 Devuelve SOLO el JSON. Nada más.`;
+
+  return `${instruccionIdiomaPrompt(lang)}\n\n${prompt}`;
 }

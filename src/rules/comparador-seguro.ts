@@ -36,25 +36,41 @@ export function compararSeguroConFactura(
     }
   }
 
-  // 2. Comparar Incoterm
-  const incotermSeguro = seguro.incoterm.valor;
-  const incotermFactura = (factura as any).incoterm?.valor || (factura as any).incoterm;
-  if (incotermSeguro && incotermFactura) {
-    if (incotermSeguro === incotermFactura) {
-      hallazgos.push({
-        id: "incoterm",
-        estado: "correcto",
-        titulo: "Incoterm coincidente",
-        descripcion: `El Incoterm de la operación es ${incotermSeguro}.`,
-      });
-    } else {
-      hallazgos.push({
-        id: "incoterm",
-        estado: "advertencia",
-        titulo: "Incoterm diferente",
-        descripcion: `El seguro indica ${incotermSeguro} pero la factura indica ${incotermFactura}.`,
-      });
-    }
+  // 2. Comparar Incoterm (Controlando si falta en alguno de los dos)
+  const incotermSeguro = seguro.incoterm?.valor;
+  const incotermFactura = 
+    (factura as any).incoterm?.codigo?.valor || 
+    (factura as any).incoterm?.valor || 
+    (factura as any).incoterm;
+
+  if (!incotermFactura) {
+    hallazgos.push({
+      id: "incoterm_factura_ausente",
+      estado: "advertencia",
+      titulo: "Incoterm ausente en la factura",
+      descripcion: "No se ha podido detectar el Incoterm en la factura comercial. Esto impide validar si la cobertura del seguro es la correcta y calcular la base del 110%.",
+    });
+  } else if (!incotermSeguro) {
+    hallazgos.push({
+      id: "incoterm_seguro_ausente",
+      estado: "pendiente",
+      titulo: "Incoterm no indicado en el seguro",
+      descripcion: `La factura indica ${incotermFactura}, pero el certificado de seguro no especifica el Incoterm.`,
+    });
+  } else if (incotermSeguro === incotermFactura) {
+    hallazgos.push({
+      id: "incoterm",
+      estado: "correcto",
+      titulo: "Incoterm coincidente",
+      descripcion: `El Incoterm de la operación es ${incotermSeguro}.`,
+    });
+  } else {
+    hallazgos.push({
+      id: "incoterm",
+      estado: "advertencia",
+      titulo: "Incoterm diferente",
+      descripcion: `El seguro indica ${incotermSeguro} pero la factura indica ${incotermFactura}.`,
+    });
   }
 
   // 3. Comparar Valor Asegurado vs Total Factura (Regla 110% para CIF/CIP)

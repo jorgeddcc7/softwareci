@@ -1,6 +1,6 @@
-import type {
-  TipoDocumentoLogistico,
-} from "@/types/auditoria-logistica";
+import type { Lang } from "@/lib/language";
+import { instruccionIdiomaPrompt } from "@/extraction/idioma-prompt";
+import type { TipoDocumentoLogistico } from "@/types/auditoria-logistica";
 
 function campoEjemplo() {
   return {
@@ -189,10 +189,12 @@ No afirmes que existe un sobrecoste ni una infracción.
 `.trim();
 }
 
-export function promptPresupuestoLogistico(): string {
-  return crearPrompt("presupuesto");
+export function promptPresupuestoLogistico(lang: Lang = "es"): string {
+  const prompt = crearPrompt("presupuesto");
+    return `${instruccionIdiomaPrompt(lang)}\n\n${prompt}\n\nREMINDER: ${instruccionIdiomaPrompt(lang)}`;
 }
 
-export function promptFacturaLogistica(): string {
-  return crearPrompt("factura_logistica");
+export function promptFacturaLogistica(lang: Lang = "es"): string {
+  const prompt = crearPrompt("factura_logistica");
+    return `${instruccionIdiomaPrompt(lang)}\n\n${prompt}\n\nREMINDER: ${instruccionIdiomaPrompt(lang)}`;
 }

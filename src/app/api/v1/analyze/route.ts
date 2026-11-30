@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import os from "node:os";
 import path from "node:path";
 import { mkdtemp, writeFile, rm } from "node:fs/promises";
-
+import { obtenerIdioma } from "@/lib/language";
 import { validarAPIKey } from "@/lib/api-keys";
 import { createAdminClient } from "@/utils/supabase/admin";
 import { analizarDocumentosAduaneros } from "@/lib/analisis-aduanero";
@@ -247,7 +247,8 @@ export async function POST(request: Request) {
         400
       );
     }
-
+    
+    const lang = obtenerIdioma(formData, request.headers.get("accept-language"));
     const facturaValue = formData.get("factura");
     const packingValue = formData.get("packing");
     const transporteValue = formData.get("transporte");
@@ -340,7 +341,7 @@ export async function POST(request: Request) {
     // --------------------------------------------------
 
     const resultado =
-      await analizarDocumentosAduaneros(rutas);
+      await analizarDocumentosAduaneros(rutas, lang);
 
     // --------------------------------------------------
     // 6. Respuesta JSON para ERP / TMS

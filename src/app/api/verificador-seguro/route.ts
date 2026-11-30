@@ -4,6 +4,7 @@ import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
+import { obtenerIdioma } from "@/lib/language";
 
 // Importaciones de extracción y Gemini
 import { subirPdf, analizarPdf, eliminarPdfRemoto } from "@/extraction/gemini";
@@ -94,6 +95,7 @@ export async function POST(request: NextRequest) {
 
     // 2. Leer archivos del FormData
     const formData = await request.formData();
+    const lang = obtenerIdioma(formData, request.headers.get("accept-language"));
     const archivoFactura = formData.get("factura");
     const archivoSeguro = formData.get("seguro");
 
@@ -118,10 +120,10 @@ export async function POST(request: NextRequest) {
     
     const [seguro, textoFacturaRaw] = await Promise.all([
       // Extraer seguro (usa la caché interna de extraerDocumentoSeguro)
-      extraerDocumentoSeguro(rutaSeguro, analizarPDFAdapter),
+      extraerDocumentoSeguro(rutaSeguro, analizarPDFAdapter, lang),
       
       // Extraer factura (usando la misma lógica que tu endpoint /api/analizar)
-      analizarPDFAdapter(rutaFactura, promptFactura())
+      analizarPDFAdapter(rutaFactura, promptFactura(lang))
     ]);
 
     // Parsear la factura

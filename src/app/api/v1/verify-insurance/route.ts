@@ -4,7 +4,7 @@ import os from "os";
 import path from "path";
 import { mkdtemp, writeFile, rm } from "fs/promises";
 import type { FacturaComercial } from "@/types/documentos";
-
+import { obtenerIdioma } from "@/lib/language";
 import { validarAPIKey } from "@/lib/api-keys";
 import { createAdminClient } from "@/utils/supabase/admin";
 
@@ -116,7 +116,8 @@ export async function POST(request: NextRequest) {
     } catch {
       return respuestaError(400, "La petición debe contener un FormData válido.");
     }
-
+    
+    const lang = obtenerIdioma(formData, request.headers.get("accept-language"));
     let archivoFactura: File;
     let archivoSeguro: File;
 
@@ -162,8 +163,8 @@ export async function POST(request: NextRequest) {
 
     // 6. Extract
     const [resultadoFactura, resultadoSeguro] = await Promise.allSettled([
-      analizarPDF(rutaFactura, promptFactura()),
-      analizarPDF(rutaSeguro, promptCertificadoSeguroTransporte()),
+      analizarPDF(rutaFactura, promptFactura(lang)),
+      analizarPDF(rutaSeguro, promptCertificadoSeguroTransporte(lang)),
     ]);
 
     if (resultadoFactura.status === "rejected") throw resultadoFactura.reason;

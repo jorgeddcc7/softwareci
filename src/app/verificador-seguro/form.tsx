@@ -116,6 +116,7 @@ export function FormVerificadorSeguro() {
     const formData = new FormData();
     formData.append("factura", factura);
     formData.append("seguro", seguro);
+    formData.append("lang", "es");
 
     setCargando(true);
 

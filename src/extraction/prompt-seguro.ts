@@ -1,6 +1,8 @@
+import type { Lang } from "@/lib/language";
+import { instruccionIdiomaPrompt } from "@/extraction/idioma-prompt";
 
-export function promptCertificadoSeguroTransporte(): string {
-  return `
+export function promptCertificadoSeguroTransporte(lang: Lang = "es"): string {
+  const prompt = `
 Eres un extractor especializado en certificados y pólizas de seguro de transporte internacional.
 
 Tu única tarea es EXTRAER información visible en el documento.
@@ -156,4 +158,6 @@ EXTRAE CON ESPECIAL ATENCIÓN:
 
 Recuerda: extrae datos, no valides la operación.
 `;
+
+    return `${instruccionIdiomaPrompt(lang)}\n\n${prompt}\n\nREMINDER: ${instruccionIdiomaPrompt(lang)}`;
 }
