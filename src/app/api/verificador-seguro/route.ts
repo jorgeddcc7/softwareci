@@ -137,7 +137,7 @@ export async function POST(request: NextRequest) {
 
     // 5. Comparar
     console.log("[VERIFICADOR SEGURO] Ejecutando comparador...");
-    const hallazgos = compararSeguroConFactura(seguro, factura);
+    const hallazgos = compararSeguroConFactura(seguro, factura, lang);
 
     // 6. Devolver resultado
     return NextResponse.json({

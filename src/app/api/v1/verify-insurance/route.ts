@@ -182,7 +182,7 @@ export async function POST(request: NextRequest) {
     const seguro = resultadoValidacionSeguro.documento;
 
     // 9. Compare
-    const hallazgos = compararSeguroConFactura(seguro, factura);
+    const hallazgos = compararSeguroConFactura(seguro, factura, lang);
 
     // 10. Response
     const restantes = Math.max(0, MONTHLY_LIMIT - Number(peticionesMes));
