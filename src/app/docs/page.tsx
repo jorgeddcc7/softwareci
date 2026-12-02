@@ -8,19 +8,6 @@ export const metadata = {
 export default function DocsPage() {
   return (
     <div className="min-h-screen bg-slate-50">
-      {/* Header simple para docs */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-10">
-        <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <img src="/logocd.png" alt="Logo" className="w-8 h-8 rounded-lg" />
-            <span className="font-bold text-slate-900">Controlador de Documentos</span>
-          </Link>
-          <Link href="/cuenta/api" className="text-sm font-medium text-blue-600 hover:text-blue-700">
-            Ir a mi panel de API
-          </Link>
-        </div>
-      </header>
-
       <main className="max-w-4xl mx-auto px-6 py-12">
         <div className="mb-12">
           <h1 className="text-4xl font-bold text-slate-900 mb-4 tracking-tight">API de Comercio Exterior</h1>
