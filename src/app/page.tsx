@@ -34,8 +34,8 @@ export default async function HomePage() {
             Protege tu margen.
           </span>
         </h1>
-        <p className="mt-6 text-lg md:text-xl text-muted max-w-2xl mx-auto leading-relaxed">
-          Evita retenciones en aduanas, detecta sobrecostes en facturas logísticas y valida que tus seguros cubren de verdad la mercancía. Todo en una sola plataforma impulsada por IA.
+        <p className="mt-6 text-lg md:text-xl text-muted max-w-3xl mx-auto leading-relaxed">
+          Evita retenciones en aduanas, detecta sobrecostes en facturas logísticas, valida que tus seguros cubren de verdad la mercancía y asegura tus certificados de origen. Todo en una sola plataforma impulsada por IA.
         </p>
         <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center items-center">
           <Link
@@ -52,7 +52,6 @@ export default async function HomePage() {
           </Link>
         </div>
         
-        {/* AÑADE ESTE ENLACE AQUÍ */}
         <div className="mt-6 flex justify-center">
           <Link href="/por-que" className="text-sm font-medium text-muted hover:text-foreground transition-colors flex items-center gap-1 group">
             ¿Por qué? 
@@ -65,30 +64,30 @@ export default async function HomePage() {
         </p>
       </section>
 
-      {/* Bento Box: Las 3 Herramientas */}
+      {/* Bento Box: Las 4 Herramientas (2x2 Grid) */}
       <section className="max-w-6xl mx-auto px-6 py-12 w-full">
-        <div className="grid md:grid-cols-3 gap-6">
+        <div className="grid md:grid-cols-2 gap-6">
           
-          {/* Herramienta 1: Aduanas (Ocupa 2 columnas) */}
-          <Link href="/analizar" className="group md:col-span-2 relative overflow-hidden rounded-3xl bg-slate-900 border border-slate-800 p-8 md:p-12 shadow-xl hover:shadow-2xl transition-all flex flex-col justify-between min-h-[320px]">
-            <div className="absolute top-0 right-0 w-96 h-96 bg-primary/20 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none group-hover:bg-primary/30 transition-colors"></div>
+          {/* Herramienta 1: Aduanas */}
+          <Link href="/analizar" className="group relative overflow-hidden rounded-3xl bg-slate-900 border border-slate-800 p-8 md:p-10 shadow-xl hover:shadow-2xl transition-all flex flex-col justify-between min-h-[280px]">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-primary/20 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none group-hover:bg-primary/30 transition-colors"></div>
             <div className="relative z-10">
               <div className="w-12 h-12 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center mb-6 border border-white/10 text-white">
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
               </div>
-              <h2 className="text-2xl md:text-3xl font-bold text-white mb-4">Análisis Aduanero</h2>
-              <p className="text-slate-400 max-w-md text-base leading-relaxed">
-                Sube la factura, el packing list y el documento de transporte. Nuestra IA los cruza en segundos para detectar incoherencias que provocan retenciones y multas.
+              <h2 className="text-2xl font-bold text-white mb-3">Análisis Aduanero</h2>
+              <p className="text-slate-400 text-sm leading-relaxed">
+                Cruza la factura, el packing list y el transporte para detectar incoherencias que provocan retenciones y multas.
               </p>
             </div>
-            <div className="relative z-10 mt-8 flex items-center text-sm font-semibold text-primary">
+            <div className="relative z-10 mt-6 flex items-center text-sm font-semibold text-primary">
               Analizar documentos
               <svg className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
             </div>
           </Link>
 
-          {/* Herramienta 2: Costes (Ocupa 1 columna) */}
-          <Link href="/auditor-logistico" className="group relative overflow-hidden rounded-3xl bg-white border border-border p-8 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between min-h-[320px]">
+          {/* Herramienta 2: Costes */}
+          <Link href="/auditor-logistico" className="group relative overflow-hidden rounded-3xl bg-white border border-border p-8 md:p-10 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between min-h-[280px]">
             <div className="absolute top-0 right-0 w-48 h-48 bg-emerald-500/5 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none group-hover:bg-emerald-500/10 transition-colors"></div>
             <div className="relative z-10">
               <div className="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center mb-6 border border-emerald-100 text-emerald-600">
@@ -96,7 +95,7 @@ export default async function HomePage() {
               </div>
               <h2 className="text-2xl font-bold text-foreground mb-3">Auditor de Costes</h2>
               <p className="text-muted text-sm leading-relaxed">
-                Compara el presupuesto del transitario con su factura final. Detecta cargos no pactados y diferencias de precio antes de pagar.
+                Compara el presupuesto del transitario con su factura final. Detecta cargos no pactados y diferencias antes de pagar.
               </p>
             </div>
             <div className="relative z-10 mt-6 flex items-center text-sm font-semibold text-emerald-600">
@@ -105,24 +104,37 @@ export default async function HomePage() {
             </div>
           </Link>
 
-          {/* Herramienta 3: Seguros (Ocupa 3 columnas - horizontal) */}
-          <Link href="/verificador-seguro" className="group md:col-span-3 relative overflow-hidden rounded-3xl bg-blue-50 border border-blue-100 p-8 md:p-12 shadow-sm hover:shadow-xl transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-            <div className="relative z-10 flex-1">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center border border-blue-200 text-blue-600 shadow-sm">
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z" /></svg>
-                </div>
-                <h2 className="text-2xl md:text-3xl font-bold text-blue-950">Verificador de Seguros</h2>
+          {/* Herramienta 3: Seguros */}
+          <Link href="/verificador-seguro" className="group relative overflow-hidden rounded-3xl bg-blue-50 border border-blue-100 p-8 md:p-10 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between min-h-[280px]">
+            <div className="relative z-10">
+              <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center border border-blue-200 text-blue-600 shadow-sm mb-6">
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z" /></svg>
               </div>
-              <p className="text-blue-800/80 max-w-2xl text-base leading-relaxed">
-                Comprueba que tu póliza cubre el 110% del valor de la factura (Regla CIF) y que las cláusulas y rutas son las correctas. No dejes tu mercancía desprotegida ante un siniestro.
+              <h2 className="text-2xl font-bold text-blue-950 mb-3">Verificador de Seguros</h2>
+              <p className="text-blue-800/80 text-sm leading-relaxed">
+                Comprueba que tu póliza cubre el 110% del valor de la factura (Regla CIF) y que las cláusulas son las correctas.
               </p>
             </div>
-            <div className="relative z-10 shrink-0">
-              <div className="inline-flex items-center justify-center px-6 py-3 bg-white text-blue-700 font-semibold rounded-xl shadow-sm border border-blue-200 group-hover:bg-blue-600 group-hover:text-white transition-all">
-                Validar póliza
-                <svg className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+            <div className="relative z-10 mt-6 flex items-center text-sm font-semibold text-blue-700">
+              Validar póliza
+              <svg className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+            </div>
+          </Link>
+
+          {/* Herramienta 4: Certificados de Origen */}
+          <Link href="/verificador-origen" className="group relative overflow-hidden rounded-3xl bg-amber-50 border border-amber-100 p-8 md:p-10 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between min-h-[280px]">
+            <div className="relative z-10">
+              <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center border border-amber-200 text-amber-600 shadow-sm mb-6">
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
               </div>
+              <h2 className="text-2xl font-bold text-amber-950 mb-3">Certificados de Origen</h2>
+              <p className="text-amber-800/80 text-sm leading-relaxed">
+                Asegúrate de que tu EUR.1 o Form A es válido por sí mismo, o compáralo con la factura para no perder beneficios arancelarios.
+              </p>
+            </div>
+            <div className="relative z-10 mt-6 flex items-center text-sm font-semibold text-amber-700">
+              Auditar certificado
+              <svg className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
             </div>
           </Link>
 
@@ -207,7 +219,7 @@ export default async function HomePage() {
         </div>
       </footer>
 
-      {/* JSON-LD (Actualizado para reflejar la suite) */}
+      {/* JSON-LD (Actualizado para reflejar la suite completa) */}
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -217,7 +229,7 @@ export default async function HomePage() {
           operatingSystem: "Web",
           url: "https://www.controladordocumentos.com",
           description:
-            "Suite de herramientas IA para comercio exterior: análisis de documentación aduanera, auditoría de costes logísticos y verificación de seguros de transporte.",
+            "Suite de herramientas IA para comercio exterior: análisis de documentación aduanera, auditoría de costes logísticos, verificación de seguros y validación de certificados de origen.",
           offers: {
             "@type": "Offer",
             price: "0",

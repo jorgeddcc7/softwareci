@@ -167,6 +167,52 @@ export default function DocsPage() {
               </table>
             </div>
 
+          {/* ENDPOINT 4: CERTIFICADOS DE ORIGEN */}
+          <section>
+            <div className="flex items-center gap-3 mb-4">
+              <span className="bg-amber-600 text-white text-xs font-bold px-2 py-1 rounded">POST</span>
+              <h2 className="text-2xl font-bold text-slate-900 font-mono">/api/v1/verify-origin</h2>
+            </div>
+            <p className="text-slate-600 mb-6">
+              Audita un certificado de origen de forma interna o compáralo con la factura comercial para validar referencias, exportadores y países de origen.
+            </p>
+            
+            <h3 className="font-semibold text-slate-900 mb-2">Parámetros (FormData)</h3>
+            <div className="bg-white border border-slate-200 rounded-xl overflow-hidden mb-6">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+                  <tr>
+                    <th className="px-6 py-3 font-semibold">Campo</th>
+                    <th className="px-6 py-3 font-semibold">Requerido</th>
+                    <th className="px-6 py-3 font-semibold">Descripción</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-slate-700">
+                  <tr>
+                    <td className="px-6 py-3 font-mono text-amber-600">certificado</td>
+                    <td className="px-6 py-3 text-green-600 font-bold">Sí</td>
+                    <td className="px-6 py-3">PDF del certificado de origen (EUR.1, ATR, Form A).</td>
+                  </tr>
+                  <tr>
+                    <td className="px-6 py-3 font-mono text-amber-600">factura</td>
+                    <td className="px-6 py-3 text-slate-400">No</td>
+                    <td className="px-6 py-3">PDF de la factura comercial (activa la comparación).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 className="font-semibold text-slate-900 mb-2">Ejemplo cURL</h3>
+            <div className="bg-slate-900 rounded-xl p-4 overflow-x-auto">
+              <pre className="text-sm text-slate-300 font-mono">
+{`curl -X POST "https://www.controladordocumentos.com/api/v1/verify-origin" \\
+  -H "Authorization: Bearer sk_live_tu_clave" \\
+  -F "certificado=@/ruta/certificado.pdf" \\
+  -F "factura=@/ruta/factura.pdf"`}
+              </pre>
+            </div>
+          </section>
+
             <h3 className="font-semibold text-slate-900 mb-2">Ejemplo cURL</h3>
             <div className="bg-slate-900 rounded-xl p-4 overflow-x-auto">
               <pre className="text-sm text-slate-300 font-mono">

@@ -7,6 +7,7 @@ const tools = [
   { name: "Análisis Aduanero", href: "/analizar" },
   { name: "Auditor de Costes", href: "/auditor-logistico" },
   { name: "Verificador de Seguros", href: "/verificador-seguro" },
+  { name: "Certificados de Origen", href: "/verificador-origen" },
 ];
 
 export function NavTools() {
