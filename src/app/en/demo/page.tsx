@@ -26,15 +26,6 @@ export const metadata = {
 export default function DemoPageEn() {
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <header className="border-b border-border bg-surface">
-        <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link href="/en" className="flex items-center gap-1.5">
-            <img src="/logocd.png" alt="Logo" className="w-9 h-9 rounded-lg" />
-            <span className="font-semibold text-foreground text-base">Trade Document Controller</span>
-          </Link>
-          <Link href="/en" className="text-sm text-muted hover:text-foreground">← Back</Link>
-        </div>
-      </header>
 
       <main className="max-w-4xl mx-auto px-6 py-10 w-full flex-1">
         <div className="text-center mb-8">

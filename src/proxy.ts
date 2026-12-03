@@ -68,6 +68,7 @@ export async function proxy(request: NextRequest) {
     "/auth/callback",
     "/checklist",
     "/demo",
+    "/docs",
     // Rutas en inglés
     EN_PREFIX,
     `${EN_PREFIX}/pricing`,
