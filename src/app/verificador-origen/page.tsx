@@ -34,8 +34,6 @@ export default function VerificadorOrigenPage() {
         </div>
 
         <FormVerificadorOrigen />
-        <FormVerificadorOrigen />
-
         {/* Sección de Valor: ¿Por qué auditar el certificado de origen? */}
         <div className="mt-20 pt-12 border-t border-border max-w-5xl mx-auto">
           <div className="text-center mb-10">
