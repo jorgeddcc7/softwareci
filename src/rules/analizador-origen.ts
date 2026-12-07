@@ -30,6 +30,8 @@ type TextosOrigen = {
   acuerdoNoDisponible: { titulo: string; descripcion: (pais: string) => string };
   criterioWO: { titulo: string; descripcion: string };
   hsAusente: { titulo: string; descripcion: string };
+  hsFactura: { titulo: string; noCoincide: string };
+  firmaSelloAusente: { titulo: string; descripcion: string };
   referenciaFactura: { titulo: string; noCoincide: string };
   exportadorVendedor: { titulo: string; noCoincide: string };
   destinatarioComprador: { titulo: string; noCoincide: string };
@@ -82,6 +84,16 @@ const DICCIONARIO: Record<Lang, TextosOrigen> = {
       titulo: "Código HS no localizado",
       descripcion:
         "No se ha podido localizar el código HS de la mercancía. Es recomendable identificarlo para comprobar las reglas de origen específicas del producto.",
+    },
+    hsFactura: {
+      titulo: "Código HS del certificado y de la factura no coincidente",
+      noCoincide:
+        "Los primeros 6 dígitos del código HS del certificado de origen no coinciden con ninguno de los códigos HS identificados en las líneas de la factura. Revisar la clasificación y que ambos documentos describan la misma mercancía.",
+    },
+    firmaSelloAusente: {
+      titulo: "No se detectan referencias a firma o sello",
+      descripcion:
+        "En el texto extraído no se han detectado referencias a Signature, Stamp, Chamber of Commerce, Firma o Sello. Comprueba visualmente el PDF para confirmar que contiene la firma y el sello requeridos; pueden estar en una imagen que el OCR no haya reconocido.",
     },
     referenciaFactura: {
       titulo: "Referencia de factura no coincidente",
@@ -149,6 +161,16 @@ const DICCIONARIO: Record<Lang, TextosOrigen> = {
       titulo: "HS code not found",
       descripcion:
         "The goods HS code could not be located. Identifying it is recommended to check the product-specific rules of origin.",
+    },
+    hsFactura: {
+      titulo: "Certificate and invoice HS codes do not match",
+      noCoincide:
+        "The first 6 digits of the certificate HS code do not match any HS code identified in the invoice lines. Check the classification and confirm that both documents describe the same goods.",
+    },
+    firmaSelloAusente: {
+      titulo: "No signature or stamp reference detected",
+      descripcion:
+        "The extracted text contains no reference to Signature, Stamp, Chamber of Commerce, Firma or Sello. Visually inspect the PDF to confirm that it contains the required signature and stamp; they may be embedded in an image that OCR did not recognize.",
     },
     referenciaFactura: {
       titulo: "Invoice reference mismatch",
@@ -287,6 +309,64 @@ function normalizarTexto(valor: string | null): string {
 
 function normalizarReferencia(valor: string | null): string {
   return (valor ?? "").trim().toUpperCase();
+}
+
+
+/** Devuelve los primeros seis dígitos HS, ignorando puntos, espacios y guiones. */
+function obtenerHS6(valor: string | null): string | null {
+  if (!valor) return null;
+  const digitos = valor.replace(/\D/g, "");
+  return digitos.length >= 6 ? digitos.slice(0, 6) : null;
+}
+
+/**
+ * Recupera los fragmentos de texto originales conservados en los campos
+ * extraídos (texto_original/valor). El parámetro textoExtraido permite
+ * proporcionar el OCR íntegro cuando la capa de extracción lo conserva.
+ */
+function extraerTextoCertificado(
+  documento: unknown,
+  textoExtraido?: string
+): string {
+  if (textoExtraido?.trim()) return textoExtraido;
+
+  const fragmentos: string[] = [];
+  const visitados = new Set<object>();
+
+  function recorrer(valor: unknown): void {
+    if (!valor || typeof valor !== "object") return;
+    if (visitados.has(valor as object)) return;
+    visitados.add(valor as object);
+
+    if (Array.isArray(valor)) {
+      for (const elemento of valor) recorrer(elemento);
+      return;
+    }
+
+    const registro = valor as Record<string, unknown>;
+
+    if (typeof registro.texto_original === "string") {
+      fragmentos.push(registro.texto_original);
+    }
+    if (typeof registro.valor === "string") {
+      fragmentos.push(registro.valor);
+    }
+
+    for (const [clave, contenido] of Object.entries(registro)) {
+      if (clave === "texto_original" || clave === "valor") continue;
+      recorrer(contenido);
+    }
+  }
+
+  recorrer(documento);
+  return fragmentos.join("\\n");
+}
+
+function contieneReferenciaFirmaOSello(texto: string): boolean {
+  const normalizado = normalizarTexto(texto);
+  return /\b(signature|stamp|firma|sello)\b|chamber of commerce|camara de comercio/.test(
+    normalizado
+  );
 }
 
 /**
@@ -468,7 +548,8 @@ function esEUR1(tipo: string | null): boolean {
 export function analizarCertificadoOrigen(
   certificado: DocumentoCertificadoOrigen,
   factura: FacturaComercial | null,
-  lang: Lang = "es"
+  lang: Lang = "es",
+  textoExtraido?: string
 ): HallazgoOrigen[] {
   const textos = DICCIONARIO[lang] ?? DICCIONARIO.es;
   const hallazgos: HallazgoOrigen[] = [];
@@ -586,6 +667,19 @@ export function analizarCertificadoOrigen(
     );
   }
 
+  // Firma/sello: el OCR puede no leer elementos gráficos, por lo que
+  // este aviso solicita revisión visual y no afirma que el sello no exista.
+  const textoParaRevisar = extraerTextoCertificado(certificado, textoExtraido);
+  if (!contieneReferenciaFirmaOSello(textoParaRevisar)) {
+    agregarHallazgo(
+      hallazgos,
+      "origen_firma_sello_no_detectado",
+      "advertencia",
+      textos.firmaSelloAusente.titulo,
+      textos.firmaSelloAusente.descripcion
+    );
+  }
+
   // Acuerdo o régimen preferencial para EUR.1.
   if (esEUR1(tipoCertificado) && paisOrigen) {
     const paisNormalizado = normalizarTexto(paisOrigen);
@@ -624,6 +718,26 @@ export function analizarCertificadoOrigen(
 
   if (!factura) {
     return hallazgos;
+  }
+
+  // Código HS del certificado vs códigos HS de las líneas de factura.
+  const hsCertificado6 = obtenerHS6(codigoHS);
+  const hsFacturaDisponibles = factura.lineas
+    .map((linea) => obtenerHS6(obtenerValor(linea.codigo_hs)))
+    .filter((codigo): codigo is string => codigo !== null);
+
+  if (
+    hsCertificado6 &&
+    hsFacturaDisponibles.length > 0 &&
+    !hsFacturaDisponibles.includes(hsCertificado6)
+  ) {
+    agregarHallazgo(
+      hallazgos,
+      "origen_codigo_hs_factura_no_coincide",
+      "discrepancia",
+      textos.hsFactura.titulo,
+      textos.hsFactura.noCoincide
+    );
   }
 
   // Fecha del certificado anterior a la fecha de factura.

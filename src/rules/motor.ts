@@ -69,6 +69,76 @@ function normalizarReferencia(texto: string): string {
     .trim();
 }
 
+
+/**
+ * Lee campos opcionales que pueden existir en versiones ampliadas del
+ * esquema de transporte sin acoplar el motor a una propiedad aún no
+ * declarada en DocumentoTransporte.
+ */
+function obtenerTextoDinamico(
+  origen: unknown,
+  claves: string[]
+): string | null {
+  if (!origen || typeof origen !== "object") return null;
+
+  const registro = origen as Record<string, unknown>;
+
+  for (const clave of claves) {
+    const bruto = registro[clave];
+
+    if (typeof bruto === "string" && bruto.trim()) {
+      return bruto.trim();
+    }
+
+    if (bruto && typeof bruto === "object" && "valor" in bruto) {
+      const valor = (bruto as { valor?: unknown }).valor;
+      if (typeof valor === "string" && valor.trim()) return valor.trim();
+    }
+  }
+
+  return null;
+}
+
+function documentoPareceAWB(transporte: DocumentoTransporte): boolean {
+  const texto = JSON.stringify(transporte) ?? "";
+  return /\bAWB\b|AIR[_ -]?WAYBILL|AIR\s+WAY\s+BILL|AIRWAYBILL|GUIA\s+AEREA|GU[IÍ]A\s+A[EÉ]REA|TRANSPORTE\s+A[EÉ]REO|\bA[EÉ]REO\b/i.test(
+    texto
+  );
+}
+
+function parsearFechaMotor(valor: string): Date | null {
+  const texto = valor.trim();
+  let anio: number;
+  let mes: number;
+  let dia: number;
+
+  const iso = texto.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  const europea = texto.match(/^(\d{1,2})[/. -](\d{1,2})[/. -](\d{4})$/);
+
+  if (iso) {
+    anio = Number(iso[1]);
+    mes = Number(iso[2]);
+    dia = Number(iso[3]);
+  } else if (europea) {
+    dia = Number(europea[1]);
+    mes = Number(europea[2]);
+    anio = Number(europea[3]);
+  } else {
+    return null;
+  }
+
+  const fecha = new Date(anio, mes - 1, dia);
+  if (
+    fecha.getFullYear() !== anio ||
+    fecha.getMonth() !== mes - 1 ||
+    fecha.getDate() !== dia
+  ) {
+    return null;
+  }
+
+  return fecha;
+}
+
 function textosEquivalentes(a: string, b: string): boolean {
   if (normalizarTexto(a) === normalizarTexto(b)) return true;
   if (normalizarReferencia(a) === normalizarReferencia(b)) return true;
@@ -142,6 +212,43 @@ export interface ResultadoMotor {
   }>;
   lineas_detectadas_lista_negra: number[];
 }
+
+type IdiomaMotor = "es" | "en";
+
+const DICCIONARIO_REGLAS_MOTOR = {
+  es: {
+    awbTitulo: "Incoterm marítimo frente a documento de transporte aéreo",
+    awbDescripcion: (incoterm: string) => `La factura declara ${incoterm}, un Incoterm previsto para transporte marítimo, pero el documento aportado parece ser un AWB (transporte aéreo). Revisar el Incoterm o el documento de transporte.`,
+    exwTitulo: "EXW: revisar quién asume el flete",
+    exwDescripcion: "La operación está declarada EXW. En este Incoterm el vendedor no está obligado a contratar ni pagar el transporte principal. Confirmar que el flete no se está atribuyendo al vendedor y que cualquier importe de transporte en la factura está correctamente explicado.",
+    cifTitulo: "CIF: flete indicado como Collect/en destino",
+    cifDescripcion: (flete: string) => `La factura declara CIF, pero el documento de transporte indica que el flete se paga en destino (${flete}). En CIF el vendedor debe contratar y pagar el transporte hasta el puerto de destino convenido. Verificar el dato de flete y la asignación de costes.`,
+    fechaTitulo: "Secuencia temporal: factura y fecha de carga",
+    fechaFaltan: "No se puede comprobar la secuencia temporal porque falta la fecha de emisión de la factura o la fecha de carga.",
+    fechaFormato: "No se puede comprobar la secuencia temporal porque alguna fecha tiene un formato no reconocido.",
+    fechaAnterior: (carga: string, factura: string) => `La fecha de carga (${carga}) es anterior a la fecha de emisión de la factura (${factura}). Revisar la cronología de la operación y la documentación.`,
+    pesosTitulo: "Suma de pesos brutos de bultos vs total del packing list",
+    pesosFaltan: "No se puede comprobar porque faltan bultos o el peso bruto total del packing list.",
+    pesosIncompletos: "No se puede comprobar la suma completa porque uno o varios bultos no tienen peso bruto extraído.",
+    pesosDiferencia: (suma: string, total: string, diferencia: string) => `La suma de los pesos brutos de los bultos (${suma} kg) no coincide con el peso bruto total del packing (${total} kg). Diferencia: ${diferencia} kg.`,
+  },
+  en: {
+    awbTitulo: "Maritime Incoterm with an air transport document",
+    awbDescripcion: (incoterm: string) => `The invoice states ${incoterm}, an Incoterm intended for sea or inland waterway transport, but the uploaded document appears to be an AWB (air transport). Check the Incoterm or the transport document.`,
+    exwTitulo: "EXW: verify who bears the freight cost",
+    exwDescripcion: "The transaction is declared EXW. Under this Incoterm, the seller is not obliged to contract or pay for the main carriage. Confirm that the freight has not been allocated to the seller and that any transport amount on the invoice is correctly explained.",
+    cifTitulo: "CIF: freight marked as Collect/at destination",
+    cifDescripcion: (flete: string) => `The invoice states CIF, but the transport document indicates that freight is payable at destination (${flete}). Under CIF, the seller must contract and pay for carriage to the agreed destination port. Verify the freight term and cost allocation.`,
+    fechaTitulo: "Timeline consistency: invoice and loading date",
+    fechaFaltan: "The timeline cannot be checked because the invoice issue date or loading date is missing.",
+    fechaFormato: "The timeline cannot be checked because one of the dates has an unrecognized format.",
+    fechaAnterior: (carga: string, factura: string) => `The loading date (${carga}) is earlier than the invoice issue date (${factura}). Review the transaction timeline and supporting documents.`,
+    pesosTitulo: "Sum of package gross weights vs packing list total",
+    pesosFaltan: "The check cannot be performed because packages or the packing list gross weight total are missing.",
+    pesosIncompletos: "The full sum cannot be checked because one or more packages have no extracted gross weight.",
+    pesosDiferencia: (suma: string, total: string, diferencia: string) => `The sum of package gross weights (${suma} kg) does not match the packing list gross weight total (${total} kg). Difference: ${diferencia} kg.`,
+  },
+} as const;
 
 // ------------------------------------------------------------
 // Reglas de validación
@@ -586,15 +693,18 @@ function reglaINV_050(factura: FacturaComercial): Validacion {
   const subtotal = factura.valoracion.subtotal_mercancia.importe;
 
   let sumaLíneas = 0;
-  let tieneLineas = false;
+  const tieneLineas = factura.lineas.length > 0;
+  let faltanValoresLinea = factura.lineas.length === 0;
+
   for (const linea of factura.lineas) {
     if (linea.valor_linea.importe !== null) {
       sumaLíneas += linea.valor_linea.importe;
-      tieneLineas = true;
+    } else {
+      faltanValoresLinea = true;
     }
   }
 
-  if (subtotal === null || !tieneLineas) {
+  if (subtotal === null || !tieneLineas || faltanValoresLinea) {
     return crearValidacion(
       "INV-050",
       "Cuadre de líneas vs subtotal (factura)",
@@ -603,11 +713,11 @@ function reglaINV_050(factura: FacturaComercial): Validacion {
       ["factura_comercial"],
       ["valoracion.subtotal_mercancia", "lineas.valor_linea"],
       { subtotal, suma_lineas: tieneLineas ? sumaLíneas : null },
-      "No se puede comprobar porque falta el subtotal o los valores de línea."
+      "No se puede comprobar porque falta el subtotal, no hay líneas o alguna línea no tiene un valor extraído."
     );
   }
 
-  if (numerosDentroDeToleranciaAbsoluta(sumaLíneas, subtotal, TOLERANCIA_IMPORTE_ABSOLUTA)) {
+  if (numerosDentroDeToleranciaAbsoluta(sumaLíneas, subtotal, 1)) {
     return crearValidacion(
       "INV-050",
       "La suma de los valores de línea coincide con el subtotal de la factura",
@@ -1795,6 +1905,8 @@ export const ACCIONES_SUGERIDAS: Record<string, string> = {
     "Verificar con el proveedor y el transportista el peso bruto correcto. Suele coincidir con el declarado en el documento de transporte.",
   "INV-PL-042":
     "Corregir el documento: el peso bruto nunca puede ser menor que el peso neto.",
+  "INV-PL-043":
+    "Revisar el peso bruto de cada bulto y corregir el total del packing list o el desglose de bultos.",
 
   // Valoración
   "INV-050":
@@ -1843,6 +1955,14 @@ export const ACCIONES_SUGERIDAS: Record<string, string> = {
     "Verificar con el transitario o transportista que el destino del envío es el correcto. Un destino equivocado puede generar retenciones, reenvíos y costes adicionales.",
   "TRANS-002":
     "Verificar con el transportista que el puerto/aeropuerto de carga coincide con la ubicación del expedidor. Puede ser un punto de consolidación, pero conviene confirmarlo.",
+  "TRANS-003":
+    "Confirmar que el Incoterm declarado corresponde al modo de transporte del envío y que el documento aportado es el correcto.",
+  "TRANS-004":
+    "Confirmar quién contrató y pagó el transporte. Revisar la coherencia con EXW y corregir la asignación de costes si procede.",
+  "TRANS-005":
+    "Solicitar al transitario que confirme si el flete está prepaid o collect y revisar la coherencia con CIF.",
+  "TRANS-006":
+    "Verificar las fechas de emisión de la factura y de carga. Corregir cualquier fecha extraída incorrectamente o aportar documentación justificativa.",
 
   // Campos obligatorios
   "GEN-070":
@@ -2298,12 +2418,223 @@ function reglaINV_PL_007(
   );
 }
 
+/**
+ * TRANS-003: coherencia entre Incoterm y modo/documento de transporte.
+ * FOB, CIF y CFR son Incoterms marítimos; EXW no asigna el flete principal
+ * al vendedor. La detección del AWB se hace sobre el texto extraído completo.
+ */
+function reglaTRANS_003(
+  factura: FacturaComercial,
+  transporte: DocumentoTransporte,
+  lang: IdiomaMotor
+): Validacion[] {
+  const textos = DICCIONARIO_REGLAS_MOTOR[lang];
+  const validaciones: Validacion[] = [];
+  const incoterm = factura.incoterm.codigo.valor?.trim().toUpperCase() ?? "";
+
+  if (["FOB", "CIF", "CFR"].includes(incoterm) && documentoPareceAWB(transporte)) {
+    validaciones.push(
+      crearValidacion(
+        "TRANS-003",
+        textos.awbTitulo,
+        "discrepancia",
+        "alta",
+        ["factura_comercial", "documento_transporte"],
+        ["incoterm.codigo", "tipo_documento_transporte"],
+        { incoterm, documento_detectado: "AWB" },
+        textos.awbDescripcion(incoterm)
+      )
+    );
+  }
+
+  if (incoterm === "EXW") {
+    const fleteFactura = factura.valoracion.transporte.importe;
+    const fletePagadoEn = obtenerTextoDinamico(transporte, [
+      "flete_pagado_en",
+      "freight_paid_at",
+      "remarks",
+      "observaciones",
+    ]) ?? obtenerTextoDinamico(transporte.carga, ["flete_pagado_en", "freight_paid_at", "remarks", "observaciones"]);
+
+    validaciones.push(
+      crearValidacion(
+        "TRANS-004",
+        textos.exwTitulo,
+        "discrepancia",
+        "baja",
+        ["factura_comercial", "documento_transporte"],
+        ["incoterm.codigo", "valoracion.transporte", "flete_pagado_en"],
+        { incoterm, flete_factura: fleteFactura, flete_pagado_en: fletePagadoEn },
+        textos.exwDescripcion,
+      )
+    );
+  }
+
+  return validaciones;
+}
+
+/**
+ * TRANS-005: en CIF, un flete marcado como Collect/en destino contradice
+ * la obligación del vendedor de contratar y pagar el transporte hasta destino.
+ */
+function reglaTRANS_005(transporte: DocumentoTransporte, lang: IdiomaMotor): Validacion | null {
+  const textos = DICCIONARIO_REGLAS_MOTOR[lang];
+  const fletePagadoEn = obtenerTextoDinamico(transporte, [
+    "flete_pagado_en",
+    "freight_paid_at",
+    "remarks",
+    "observaciones",
+  ]) ?? obtenerTextoDinamico(transporte.carga, ["flete_pagado_en", "freight_paid_at", "remarks", "observaciones"]);
+
+  if (!fletePagadoEn || !/destino|collect|destination/i.test(fletePagadoEn)) {
+    return null;
+  }
+
+  // Esta regla se invoca únicamente si el Incoterm de factura es CIF.
+  return crearValidacion(
+    "TRANS-005",
+    textos.cifTitulo,
+    "discrepancia",
+    "alta",
+    ["factura_comercial", "documento_transporte"],
+    ["incoterm.codigo", "flete_pagado_en"],
+    { incoterm: "CIF", flete_pagado_en: fletePagadoEn },
+    textos.cifDescripcion(fletePagadoEn)
+  );
+}
+
+/**
+ * TRANS-006: la fecha de carga no debe ser anterior a la fecha de emisión
+ * de la factura, según el criterio de auditoría solicitado.
+ */
+function reglaTRANS_006(
+  factura: FacturaComercial,
+  transporte: DocumentoTransporte,
+  lang: IdiomaMotor
+): Validacion {
+  const textos = DICCIONARIO_REGLAS_MOTOR[lang];
+  const fechaFacturaTexto = factura.fecha_emision.valor;
+  const fechaCargaTexto = obtenerTextoDinamico(transporte, [
+    "fecha_carga",
+    "loading_date",
+    "date_of_loading",
+  ]);
+
+  if (!fechaFacturaTexto || !fechaCargaTexto) {
+    return crearValidacion(
+      "TRANS-006",
+      textos.fechaTitulo,
+      "no_comprobable",
+      "alta",
+      ["factura_comercial", "documento_transporte"],
+      ["fecha_emision", "fecha_carga"],
+      { fecha_factura: fechaFacturaTexto ?? null, fecha_carga: fechaCargaTexto },
+      textos.fechaFaltan,
+    );
+  }
+
+  const fechaFactura = parsearFechaMotor(fechaFacturaTexto);
+  const fechaCarga = parsearFechaMotor(fechaCargaTexto);
+
+  if (!fechaFactura || !fechaCarga) {
+    return crearValidacion(
+      "TRANS-006",
+      textos.fechaTitulo,
+      "no_comprobable",
+      "alta",
+      ["factura_comercial", "documento_transporte"],
+      ["fecha_emision", "fecha_carga"],
+      { fecha_factura: fechaFacturaTexto, fecha_carga: fechaCargaTexto },
+      textos.fechaFormato,
+    );
+  }
+
+  const cargaAnterior = fechaCarga.getTime() < fechaFactura.getTime();
+
+  return crearValidacion(
+    "TRANS-006",
+    textos.fechaTitulo,
+    cargaAnterior ? "discrepancia" : "ok",
+    "alta",
+    ["factura_comercial", "documento_transporte"],
+    ["fecha_emision", "fecha_carga"],
+    { fecha_factura: fechaFacturaTexto, fecha_carga: fechaCargaTexto },
+    cargaAnterior
+      ? textos.fechaAnterior(fechaCargaTexto, fechaFacturaTexto)
+      : ""
+  );
+}
+
+/**
+ * INV-PL-043: la suma de los pesos brutos de los bultos coincide con
+ * el peso bruto total declarado en el packing list.
+ */
+function reglaINV_PL_043(packing: PackingList, lang: IdiomaMotor): Validacion {
+  const textos = DICCIONARIO_REGLAS_MOTOR[lang];
+  const pesoTotal = packing.totales.peso_bruto.valor;
+
+  if (packing.bultos.length === 0 || pesoTotal === null) {
+    return crearValidacion(
+      "INV-PL-043",
+      textos.pesosTitulo,
+      "no_comprobable",
+      "media",
+      ["packing_list"],
+      ["bultos[].peso_bruto", "totales.peso_bruto"],
+      { peso_total_packing: pesoTotal, numero_bultos: packing.bultos.length },
+      textos.pesosFaltan,
+    );
+  }
+
+  let sumaPesos = 0;
+  let faltanPesos = false;
+
+  for (const bulto of packing.bultos) {
+    const peso = bulto.peso_bruto.valor;
+    if (peso === null) {
+      faltanPesos = true;
+      continue;
+    }
+    sumaPesos += peso;
+  }
+
+  if (faltanPesos) {
+    return crearValidacion(
+      "INV-PL-043",
+      textos.pesosTitulo,
+      "no_comprobable",
+      "media",
+      ["packing_list"],
+      ["bultos[].peso_bruto", "totales.peso_bruto"],
+      { suma_pesos_bultos: sumaPesos, peso_total_packing: pesoTotal },
+      textos.pesosIncompletos,
+    );
+  }
+
+  const diferencia = Math.abs(sumaPesos - pesoTotal);
+  const coincide = diferencia <= 0.01;
+
+  return crearValidacion(
+    "INV-PL-043",
+    textos.pesosTitulo,
+    coincide ? "ok" : "discrepancia",
+    "media",
+    ["packing_list"],
+    ["bultos[].peso_bruto", "totales.peso_bruto"],
+    { suma_pesos_bultos: sumaPesos, peso_total_packing: pesoTotal, diferencia },
+    coincide
+      ? ""
+      : textos.pesosDiferencia(formatearNumero(sumaPesos), formatearNumero(pesoTotal), formatearNumero(diferencia))
+  );
+}
+
 // Orquestador
 
 export function ejecutarReglas(
   factura: FacturaComercial,
   packing: PackingList,
-  transporte?: DocumentoTransporte | null
+  transporte?: DocumentoTransporte | null,
+  lang: IdiomaMotor = "es"
 ): ResultadoMotor {
   const validaciones: Validacion[] = [];
   const descripciones_a_evaluar: ResultadoMotor["descripciones_a_evaluar"] = [];
@@ -2328,6 +2659,7 @@ export function ejecutarReglas(
   validaciones.push(reglaINV_PL_031(factura, packing));
   validaciones.push(reglaINV_PL_040(factura, packing));
   validaciones.push(reglaINV_PL_041(factura, packing));
+  validaciones.push(reglaINV_PL_043(packing, lang));
   validaciones.push(...reglaINV_PL_042(factura, packing));
   validaciones.push(...reglaINV_PL_014(factura));
   validaciones.push(...reglaINV_PL_015(factura));
@@ -2353,6 +2685,12 @@ export function ejecutarReglas(
     validaciones.push(reglaTRANS_001(factura, packing, transporte));
     validaciones.push(reglaTRANS_002(factura, packing, transporte));
     validaciones.push(reglaBL_003(transporte));
+    validaciones.push(...reglaTRANS_003(factura, transporte, lang));
+    if (factura.incoterm.codigo.valor?.trim().toUpperCase() === "CIF") {
+      const reglaFleteCIF = reglaTRANS_005(transporte, lang);
+      if (reglaFleteCIF) validaciones.push(reglaFleteCIF);
+    }
+    validaciones.push(reglaTRANS_006(factura, transporte, lang));
   }
 
   const advertencias = reglaGEN_071(factura, packing);
