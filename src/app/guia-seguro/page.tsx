@@ -1,9 +1,35 @@
 import Link from "next/link";
 import { GuiaSeguroForm } from "./form";
+import type { Metadata } from "next";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Guía: La Regla del 110% en Seguros de Transporte",
   description: "Descarga gratis la guía para evitar perder dinero en aduanas por un error de cálculo en tu seguro.",
+  alternates: {
+    canonical: "https://www.controladordocumentos.com/guia-seguro",
+  },
+  openGraph: {
+    type: "website",
+    locale: "es_ES",
+    url: "https://www.controladordocumentos.com/guia-seguro",
+    siteName: "Controlador de Documentos",
+    title: "¿Tu seguro cubre el 110%? O estás perdiendo dinero.",
+    description: "El 90% de los importadores están infraasegurados. Descarga la guía gratuita y aprende a calcular el valor CIF.",
+    images: [
+      {
+        url: "https://www.controladordocumentos.com/og/guia-seguro.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Guía gratuita: La Regla del 110%",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "¿Tu seguro cubre el 110%? O estás perdiendo dinero.",
+    description: "El 90% de los importadores están infraasegurados. Descarga la guía gratuita.",
+    images: ["https://www.controladordocumentos.com/og/guia-seguro.jpg"],
+  },
 };
 
 export default function GuiaSeguroPage() {
