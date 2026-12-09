@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     description: "El 90% de los importadores están infraasegurados. Descarga la guía gratuita y aprende a calcular el valor CIF.",
     images: [
       {
-        url: "https://www.controladordocumentos.com/og/guia-seguro.jpg",
+        url: "https://www.controladordocumentos.com/og/guia-seguro.png",
         width: 1200,
         height: 630,
         alt: "Guía gratuita: La Regla del 110%",
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "¿Tu seguro cubre el 110%? O estás perdiendo dinero.",
     description: "El 90% de los importadores están infraasegurados. Descarga la guía gratuita.",
-    images: ["https://www.controladordocumentos.com/og/guia-seguro.jpg"],
+    images: ["https://www.controladordocumentos.com/og/guia-seguro.png"],
   },
 };
 
