@@ -69,6 +69,7 @@ export async function proxy(request: NextRequest) {
     "/checklist",
     "/demo",
     "/docs",
+    "/guia-seguro",
     // Rutas en inglés
     EN_PREFIX,
     `${EN_PREFIX}/pricing`,
