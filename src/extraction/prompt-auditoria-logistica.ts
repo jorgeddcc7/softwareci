@@ -114,6 +114,7 @@ Cada campo tiene:
 - confianza: "alta", "media" o "baja".
 - estado: "extraido", "no_localizado", "ilegible",
   "ambiguo" o "no_aplicable".
+  ⚠️ ATENCIÓN: El campo "estado" SOLO puede contener una de esas 5 palabras. NUNCA pongas el valor extraído (como "incluidos", "excluidos" o "no_indicado") dentro del campo "estado". Para los impuestos, el valor va en "valor" y el estado debe ser siempre "extraido".
 - nota: explicación breve de dudas o contexto; "" si no hace falta.
 
 Usa estado "extraido" únicamente cuando valor no sea null.

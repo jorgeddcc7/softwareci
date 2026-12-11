@@ -69,7 +69,7 @@ export default async function HomePageEn() {
         <div className="grid md:grid-cols-2 gap-6">
           
           {/* Tool 1: Customs */}
-          <Link href="/analizar" className="group relative overflow-hidden rounded-3xl bg-slate-900 border border-slate-800 p-8 md:p-10 shadow-xl hover:shadow-2xl transition-all flex flex-col justify-between min-h-[280px]">
+          <Link href="/en/analizar" className="group relative overflow-hidden rounded-3xl bg-slate-900 border border-slate-800 p-8 md:p-10 shadow-xl hover:shadow-2xl transition-all flex flex-col justify-between min-h-[280px]">
             <div className="absolute top-0 right-0 w-64 h-64 bg-primary/20 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none group-hover:bg-primary/30 transition-colors"></div>
             <div className="relative z-10">
               <div className="w-12 h-12 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center mb-6 border border-white/10 text-white">
@@ -87,7 +87,7 @@ export default async function HomePageEn() {
           </Link>
 
           {/* Tool 2: Costs */}
-          <Link href="/auditor-logistico" className="group relative overflow-hidden rounded-3xl bg-white border border-border p-8 md:p-10 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between min-h-[280px]">
+          <Link href="/en/auditor-logistico" className="group relative overflow-hidden rounded-3xl bg-white border border-border p-8 md:p-10 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between min-h-[280px]">
             <div className="absolute top-0 right-0 w-48 h-48 bg-emerald-500/5 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none group-hover:bg-emerald-500/10 transition-colors"></div>
             <div className="relative z-10">
               <div className="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center mb-6 border border-emerald-100 text-emerald-600">
@@ -105,7 +105,7 @@ export default async function HomePageEn() {
           </Link>
 
           {/* Tool 3: Insurance */}
-          <Link href="/verificador-seguro" className="group relative overflow-hidden rounded-3xl bg-blue-50 border border-blue-100 p-8 md:p-10 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between min-h-[280px]">
+          <Link href="/en/verificador-seguro" className="group relative overflow-hidden rounded-3xl bg-blue-50 border border-blue-100 p-8 md:p-10 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between min-h-[280px]">
             <div className="relative z-10">
               <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center border border-blue-200 text-blue-600 shadow-sm mb-6">
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z" /></svg>

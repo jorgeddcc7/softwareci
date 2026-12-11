@@ -4,7 +4,7 @@
     "valor": "factura_logistica",
     "texto_original": "FACTURA DE SERVICIOS LOGÍSTICOS",
     "pagina": 1,
-    "ubicacion": "Cabecera",
+    "ubicacion": "Cabecera del documento",
     "confianza": "alta",
     "estado": "extraido",
     "nota": ""
@@ -13,7 +13,7 @@
     "valor": "Global Freight S.L.",
     "texto_original": "Proveedor: Global Freight S.L.",
     "pagina": 1,
-    "ubicacion": "Cabecera",
+    "ubicacion": "Cabecera, línea de proveedor",
     "confianza": "alta",
     "estado": "extraido",
     "nota": ""
@@ -22,7 +22,7 @@
     "valor": "Importadora Demo S.A.",
     "texto_original": "Cliente: Importadora Demo S.A.",
     "pagina": 1,
-    "ubicacion": "Cabecera",
+    "ubicacion": "Cabecera, línea de cliente",
     "confianza": "alta",
     "estado": "extraido",
     "nota": ""
@@ -31,27 +31,27 @@
     "valor": "INV-2026-999",
     "texto_original": "Referencia: INV-2026-999 (Ref. Proveedor: Q-2026-555)",
     "pagina": 1,
-    "ubicacion": "Cabecera",
+    "ubicacion": "Cabecera, línea de referencia",
     "confianza": "alta",
     "estado": "extraido",
-    "nota": ""
+    "nota": "Se extrae el código principal como número de documento."
   },
   "referencias_operacion": [
     {
       "valor": "Q-2026-555",
       "texto_original": "Ref. Proveedor: Q-2026-555",
       "pagina": 1,
-      "ubicacion": "Cabecera",
+      "ubicacion": "Cabecera, línea de referencia",
       "confianza": "alta",
       "estado": "extraido",
-      "nota": ""
+      "nota": "Referencia de proveedor asociada."
     }
   ],
   "fecha_emision": {
     "valor": "2026-05-15",
     "texto_original": "Fecha: 15/05/2026",
     "pagina": 1,
-    "ubicacion": "Cabecera",
+    "ubicacion": "Cabecera, línea de fecha",
     "confianza": "alta",
     "estado": "extraido",
     "nota": ""
@@ -60,7 +60,7 @@
     "valor": "EUR",
     "texto_original": "Moneda: EUR",
     "pagina": 1,
-    "ubicacion": "Cabecera",
+    "ubicacion": "Cabecera, línea de moneda",
     "confianza": "alta",
     "estado": "extraido",
     "nota": ""
@@ -71,7 +71,7 @@
         "valor": "Ocean Freight",
         "texto_original": "1. Ocean Freight: 900,00 €",
         "pagina": 1,
-        "ubicacion": "Bloque de conceptos",
+        "ubicacion": "Sección Conceptos, línea 1",
         "confianza": "alta",
         "estado": "extraido",
         "nota": ""
@@ -83,7 +83,7 @@
         "ubicacion": "",
         "confianza": "baja",
         "estado": "no_localizado",
-        "nota": ""
+        "nota": "No se indica cantidad explícita."
       },
       "unidad": {
         "valor": null,
@@ -92,7 +92,7 @@
         "ubicacion": "",
         "confianza": "baja",
         "estado": "no_localizado",
-        "nota": ""
+        "nota": "No se indica unidad explícita."
       },
       "precio_unitario": {
         "valor": null,
@@ -101,13 +101,13 @@
         "ubicacion": "",
         "confianza": "baja",
         "estado": "no_localizado",
-        "nota": ""
+        "nota": "No se indica precio unitario explícito."
       },
       "importe": {
         "valor": "900,00",
         "texto_original": "900,00 €",
         "pagina": 1,
-        "ubicacion": "Bloque de conceptos",
+        "ubicacion": "Sección Conceptos, línea 1",
         "confianza": "alta",
         "estado": "extraido",
         "nota": ""
@@ -117,9 +117,9 @@
         "texto_original": "Moneda: EUR",
         "pagina": 1,
         "ubicacion": "Cabecera",
-        "confianza": "media",
+        "confianza": "alta",
         "estado": "extraido",
-        "nota": "Moneda heredada de la declaración general del documento."
+        "nota": "Moneda aplicada por la declaración general del documento."
       },
       "tratamiento_impuestos": {
         "valor": null,
@@ -136,7 +136,7 @@
         "valor": "Handling / Doc Fee",
         "texto_original": "2. Handling / Doc Fee: 110,00 €",
         "pagina": 1,
-        "ubicacion": "Bloque de conceptos",
+        "ubicacion": "Sección Conceptos, línea 2",
         "confianza": "alta",
         "estado": "extraido",
         "nota": ""
@@ -148,7 +148,7 @@
         "ubicacion": "",
         "confianza": "baja",
         "estado": "no_localizado",
-        "nota": ""
+        "nota": "No se indica cantidad explícita."
       },
       "unidad": {
         "valor": null,
@@ -157,7 +157,7 @@
         "ubicacion": "",
         "confianza": "baja",
         "estado": "no_localizado",
-        "nota": ""
+        "nota": "No se indica unidad explícita."
       },
       "precio_unitario": {
         "valor": null,
@@ -166,13 +166,13 @@
         "ubicacion": "",
         "confianza": "baja",
         "estado": "no_localizado",
-        "nota": ""
+        "nota": "No se indica precio unitario explícito."
       },
       "importe": {
         "valor": "110,00",
         "texto_original": "110,00 €",
         "pagina": 1,
-        "ubicacion": "Bloque de conceptos",
+        "ubicacion": "Sección Conceptos, línea 2",
         "confianza": "alta",
         "estado": "extraido",
         "nota": ""
@@ -182,9 +182,9 @@
         "texto_original": "Moneda: EUR",
         "pagina": 1,
         "ubicacion": "Cabecera",
-        "confianza": "media",
+        "confianza": "alta",
         "estado": "extraido",
-        "nota": "Moneda heredada de la declaración general del documento."
+        "nota": "Moneda aplicada por la declaración general del documento."
       },
       "tratamiento_impuestos": {
         "valor": null,
@@ -201,7 +201,7 @@
         "valor": "Customs Clearance",
         "texto_original": "3. Customs Clearance: 120,00 €",
         "pagina": 1,
-        "ubicacion": "Bloque de conceptos",
+        "ubicacion": "Sección Conceptos, línea 3",
         "confianza": "alta",
         "estado": "extraido",
         "nota": ""
@@ -213,7 +213,7 @@
         "ubicacion": "",
         "confianza": "baja",
         "estado": "no_localizado",
-        "nota": ""
+        "nota": "No se indica cantidad explícita."
       },
       "unidad": {
         "valor": null,
@@ -222,7 +222,7 @@
         "ubicacion": "",
         "confianza": "baja",
         "estado": "no_localizado",
-        "nota": ""
+        "nota": "No se indica unidad explícita."
       },
       "precio_unitario": {
         "valor": null,
@@ -231,13 +231,13 @@
         "ubicacion": "",
         "confianza": "baja",
         "estado": "no_localizado",
-        "nota": ""
+        "nota": "No se indica precio unitario explícito."
       },
       "importe": {
         "valor": "120,00",
         "texto_original": "120,00 €",
         "pagina": 1,
-        "ubicacion": "Bloque de conceptos",
+        "ubicacion": "Sección Conceptos, línea 3",
         "confianza": "alta",
         "estado": "extraido",
         "nota": ""
@@ -247,9 +247,9 @@
         "texto_original": "Moneda: EUR",
         "pagina": 1,
         "ubicacion": "Cabecera",
-        "confianza": "media",
+        "confianza": "alta",
         "estado": "extraido",
-        "nota": "Moneda heredada de la declaración general del documento."
+        "nota": "Moneda aplicada por la declaración general del documento."
       },
       "tratamiento_impuestos": {
         "valor": null,
@@ -266,16 +266,16 @@
         "valor": "Storage / Demurrage (4 días)",
         "texto_original": "4. Storage / Demurrage (4 días): 65,00 €",
         "pagina": 1,
-        "ubicacion": "Bloque de conceptos",
+        "ubicacion": "Sección Conceptos, línea 4",
         "confianza": "alta",
         "estado": "extraido",
         "nota": ""
       },
       "cantidad": {
         "valor": "4",
-        "texto_original": "4",
+        "texto_original": "4 días",
         "pagina": 1,
-        "ubicacion": "Bloque de conceptos",
+        "ubicacion": "Sección Conceptos, línea 4",
         "confianza": "alta",
         "estado": "extraido",
         "nota": ""
@@ -284,7 +284,7 @@
         "valor": "días",
         "texto_original": "días",
         "pagina": 1,
-        "ubicacion": "Bloque de conceptos",
+        "ubicacion": "Sección Conceptos, línea 4",
         "confianza": "alta",
         "estado": "extraido",
         "nota": ""
@@ -296,13 +296,13 @@
         "ubicacion": "",
         "confianza": "baja",
         "estado": "no_localizado",
-        "nota": ""
+        "nota": "No se indica precio unitario explícito."
       },
       "importe": {
         "valor": "65,00",
         "texto_original": "65,00 €",
         "pagina": 1,
-        "ubicacion": "Bloque de conceptos",
+        "ubicacion": "Sección Conceptos, línea 4",
         "confianza": "alta",
         "estado": "extraido",
         "nota": ""
@@ -312,9 +312,9 @@
         "texto_original": "Moneda: EUR",
         "pagina": 1,
         "ubicacion": "Cabecera",
-        "confianza": "media",
+        "confianza": "alta",
         "estado": "extraido",
-        "nota": "Moneda heredada de la declaración general del documento."
+        "nota": "Moneda aplicada por la declaración general del documento."
       },
       "tratamiento_impuestos": {
         "valor": null,
@@ -333,7 +333,7 @@
       "valor": "1.195,00",
       "texto_original": "Base Imponible: 1.195,00 €",
       "pagina": 1,
-      "ubicacion": "Pie de factura",
+      "ubicacion": "Totales, línea Base Imponible",
       "confianza": "alta",
       "estado": "extraido",
       "nota": ""
@@ -342,18 +342,18 @@
       {
         "descripcion": {
           "valor": "IVA",
-          "texto_original": "IVA (21%)",
+          "texto_original": "IVA (21%): 250,95 €",
           "pagina": 1,
-          "ubicacion": "Pie de factura",
+          "ubicacion": "Totales, línea IVA",
           "confianza": "alta",
           "estado": "extraido",
           "nota": ""
         },
         "porcentaje": {
           "valor": "21",
-          "texto_original": "21",
+          "texto_original": "21%",
           "pagina": 1,
-          "ubicacion": "Pie de factura",
+          "ubicacion": "Totales, línea IVA",
           "confianza": "alta",
           "estado": "extraido",
           "nota": ""
@@ -365,13 +365,13 @@
           "ubicacion": "",
           "confianza": "baja",
           "estado": "no_localizado",
-          "nota": ""
+          "nota": "La base imponible se indica de forma global para el documento, no de forma desglosada por impuesto."
         },
         "importe": {
           "valor": "250,95",
           "texto_original": "250,95 €",
           "pagina": 1,
-          "ubicacion": "Pie de factura",
+          "ubicacion": "Totales, línea IVA",
           "confianza": "alta",
           "estado": "extraido",
           "nota": ""
@@ -381,9 +381,9 @@
           "texto_original": "Moneda: EUR",
           "pagina": 1,
           "ubicacion": "Cabecera",
-          "confianza": "media",
+          "confianza": "alta",
           "estado": "extraido",
-          "nota": "Moneda heredada de la declaración general del documento."
+          "nota": "Moneda general del documento."
         }
       }
     ],
@@ -391,19 +391,19 @@
       "valor": "1.445,95",
       "texto_original": "Total: 1.445,95 €",
       "pagina": 1,
-      "ubicacion": "Pie de factura",
+      "ubicacion": "Totales, línea Total",
       "confianza": "alta",
       "estado": "extraido",
       "nota": ""
     },
     "tratamiento_impuestos": {
       "valor": "excluidos",
-      "texto_original": "Base Imponible: 1.195,00 €\nIVA (21%): 250,95 €",
+      "texto_original": "Base Imponible: 1.195,00 € \nIVA (21%): 250,95 € \nTotal: 1.445,95 €",
       "pagina": 1,
-      "ubicacion": "Pie de factura",
+      "ubicacion": "Totales",
       "confianza": "alta",
       "estado": "extraido",
-      "nota": "Se deduce que los impuestos están excluidos al mostrarse una base imponible y añadirse el IVA posteriormente para llegar al total."
+      "nota": "Se deduce que los impuestos están excluidos al mostrarse una base imponible separada del impuesto y sumada para obtener el total."
     }
   },
   "advertencias": []
